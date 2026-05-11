@@ -1,0 +1,37 @@
+{
+  "entities": {
+    "UseCase": {
+      "title": "AI Use Case",
+      "description": "A potential AI implementation idea within the organization.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "department": { "type": "string" },
+        "painPoint": { "type": "string" },
+        "benefit": { "type": "string" },
+        "kpis": { "type": "array", "items": { "type": "string" } },
+        "complexity": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "submittedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "scores": {
+          "type": "object",
+          "properties": {
+            "reach": { "type": "number" },
+            "impact": { "type": "number" },
+            "feasibility": { "type": "number" }
+          }
+        },
+        "recommendation": { "type": "string", "enum": ["Pursue", "Pilot", "Refine", "Park"] }
+      },
+      "required": ["title", "description", "department"]
+    }
+  },
+  "firestore": {
+    "/useCases/{useCaseId}": {
+      "schema": "UseCase",
+      "description": "A collection of AI use cases and ideas."
+    }
+  }
+}

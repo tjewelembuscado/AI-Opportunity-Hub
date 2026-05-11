@@ -1,0 +1,10 @@
+{
+  "name": "AI Opportunity Hub",
+  "description": "An enterprise platform to discover, score, and prioritize AI use cases across departments like HR, IT, Marketing, and more.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "AI-powered scoring",
+    "Departmental categorization",
+    "Idea management"
+  ]
+}

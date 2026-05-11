@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(resourceData) {
+      return isSignedIn() && resourceData.submittedBy == request.auth.token.email;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUseCase(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.department is string
+        && data.description is string
+        && (data.complexity == "Low" || data.complexity == "Medium" || data.complexity == "High")
+        && data.submittedBy is string;
+    }
+
+    match /useCases/{useCaseId} {
+      allow read: if true; // Publicly readable for browsing
+      allow create: if isSignedIn() 
+        && isValidId(useCaseId)
+        && isValidUseCase(incoming())
+        && incoming().submittedBy == request.auth.token.email
+        && incoming().createdAt == request.time;
+      
+      allow update: if isOwner(existing())
+        && isValidUseCase(incoming())
+        && incoming().submittedBy == existing().submittedBy
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isOwner(existing());
+    }
+  }
+}
